@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atualização remota</title>
+<!-- ThingFace's colors, letter and pieces (docs/aparencia.md): served by the cloud, they take no room in the firmware -->
+<script>
+(function () {
+  // the theme, before anything is painted: the portal and the app put it in the address
+  var m = /(?:^#|&)theme=(dark|light)(?:&|$)/.exec(location.hash);
+  if (m) document.documentElement.dataset.theme = m[1];
+})();
+</script>
+<link rel="stylesheet" href="/_devui/lib/thingface-ui@1/thingface-fonts.css">
+<link rel="stylesheet" href="/_devui/lib/thingface-ui@1/thingface-tokens.css">
+<link rel="stylesheet" href="/_devui/lib/thingface-ui@1/thingface-ui.css">
+<style>
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--tf-border); vertical-align: top; overflow-wrap: anywhere; }
+  tr:last-child > * { border-bottom: 0; }
+  th { font-weight: 500; color: var(--tf-text-muted); width: 40%; }
+  [data-r="ok"] { color: var(--tf-ok); }
+  [data-r="erro"] { color: var(--tf-danger); }
+</style>
+</head>
+<body>
+<main class="tf-page">
+<header>
+  <p class="tf-muted">Canal: <strong id="canal">?</strong></p>
+  <h1 class="tf-title">Firmware <span id="versao">…</span></h1>
+</header>
+<section class="tf-card">
+<table>
+  <tr><th>Partição em uso</th><td id="particao">-</td></tr>
+  <tr><th>Atualização remota</th><td id="ota">-</td></tr>
+  <tr><th>Fase</th><td id="fase" role="status">-</td></tr>
+  <tr><th>Ocupado</th><td id="ocupado">-</td></tr>
+  <tr><th>Reinício esperando</th><td id="pendente">-</td></tr>
+</table>
+<div class="tf-row">
+  <button class="tf-button" type="button" id="b">Ficar ocupado</button>
+  <span id="r" role="status"></span>
+</div>
+<p class="tf-muted">Ocupada, a placa adia a oferta de uma versão nova e, se a imagem já estiver pronta, só reinicia quando
+  ficar livre.</p>
+</section>
+</main>
+<script type="module">
+  // The OTA example (P87, T39.5): the board's state is absolute (D20); the page only shows it and turns "ocupado"
+  // (busy) on and off by a request, which the board answers once applied.
+  import { connect } from '/_devui/v1.js';
+  const $ = (id) => document.getElementById(id), dev = await connect();
+  const tema = (u) => { if (u.theme) document.documentElement.dataset.theme = u.theme; };
+  tema(dev.user);
+  dev.on('user', tema); // the theme changed with the page open
+  const fases = { ociosa: 'ociosa', baixando: 'baixando a versão nova', pronta: 'pronta, esperando o reinício',
+                  confirmando: 'imagem nova, esperando a confirmação' };
+  let ocupado = false;
+  dev.on('message', (m) => {
+    if (!m || typeof m.versao !== 'string') return;
+    $('versao').textContent = m.versao;
+    $('particao').textContent = m.particao;
+    $('ota').textContent = m.ota ? 'ligada' : 'desligada (sem chave de firmware no build)';
+    $('fase').textContent = fases[m.fase] || m.fase;
+    $('ocupado').textContent = m.ocupado ? 'sim' : 'não';
+    $('pendente').textContent = m.reinicio_pendente ? 'sim: reinicia ao ficar livre' : 'não';
+    ocupado = m.ocupado;
+    $('b').textContent = ocupado ? 'Ficar livre' : 'Ficar ocupado';
+  });
+  const estado = (st) => { $('canal').textContent = st; $('b').disabled = !(st === 'online' && dev.user.canSend); };
+  dev.on('state', estado);
+  estado(dev.state);
+  $('b').onclick = async () => {
+    $('r').textContent = 'enviando…';
+    try {
+      const r = await dev.request({ ocupado: !ocupado });
+      $('r').dataset.r = r && r.ok ? 'ok' : 'erro';
+      $('r').textContent = r && r.ok ? 'feito' : `a placa recusou: ${r && r.erro ? r.erro : JSON.stringify(r)}`;
+    } catch (e) {
+      $('r').dataset.r = 'erro';
+      $('r').textContent = `falhou: ${e.code}`;
+    }
+  };
+</script>
+</body>
+</html>

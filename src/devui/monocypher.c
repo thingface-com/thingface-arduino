@@ -51,7 +51,7 @@
 // with this software.  If not, see
 // <https://creativecommons.org/publicdomain/zero/1.0/>
 
-#include "monocypher.h"
+#include "devui_monocypher_flash.h" // ThingFace: monocypher.h and DEVUI_MONOCYPHER_FLASH
 
 #ifdef MONOCYPHER_CPP_NAMESPACE
 namespace MONOCYPHER_CPP_NAMESPACE {
@@ -1855,7 +1855,7 @@ static void ge_double(ge *s, const ge *p, ge *q)
 }
 
 // 5-bit signed window in cached format (Niels coordinates, Z=1)
-static const ge_precomp b_window[8] = {
+static const ge_precomp b_window[8] DEVUI_MONOCYPHER_FLASH = { // ThingFace: in the ESP8266's flash
 	{{25967493,-14356035,29566456,3660896,-12694345,
 	  4014787,27544626,-11754271,-6079156,2047605,},
 	 {-12545711,934262,-2722910,3049990,-727428,

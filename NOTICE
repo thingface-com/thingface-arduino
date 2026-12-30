@@ -3,4 +3,5 @@ ThingFace SDK, Arduino library. Apache-2.0 (LICENSE).
 src/esp_websocket_client/ and src/esp_websocket_client.h: espressif/esp_websocket_client 1.8.0, unmodified, from https://github.com/espressif/esp-protocols (components/esp_websocket_client, commit 70bf122fc8bc74622dcf7e15233b5b2af9088df5).
 Copyright Espressif Systems (Shanghai) CO LTD. Apache-2.0 (src/esp_websocket_client/LICENSE).
 
-src/devui/monocypher.c, monocypher.h, monocypher-ed25519.c and monocypher-ed25519.h: Monocypher 4.0.2, unmodified, the Ed25519 of the firmware update, by Loup Vaillant, Michael Savage and Fabio Scotoni. BSD-2-Clause or CC0-1.0, at your choice (src/devui/LICENCE.monocypher.md).
+src/devui/monocypher.c, monocypher.h, monocypher-ed25519.c and monocypher-ed25519.h: Monocypher 4.0.2, the Ed25519 of the firmware update, by Loup Vaillant, Michael Savage and Fabio Scotoni. BSD-2-Clause or CC0-1.0, at your choice (src/devui/LICENCE.monocypher.md).
+The two .h are unmodified. In each .c, ThingFace changed two lines, marked "ThingFace": the #include, and the declaration of one table of constants (b_window, K), which stays in the flash on the ESP8266 (src/devui/devui_monocypher_flash.h). The values and the code are the author's.
